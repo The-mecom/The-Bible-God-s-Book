@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliology: Understanding the Scriptures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Fonts & Base Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap');
+
+        :root {
+            --color-bg: #F9F5EB;
+            --color-paper: #FFFDF5;
+            --color-text: #2D2D2D;
+            --color-accent: #C5A059;
+            --color-primary: #3E2723;
+            --color-secondary: #5D4037;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .prose-text {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* Chart Container Styling - Mandatory Override */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Constraint */
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px; /* Base height */
+            max-height: 50vh;
+        }
+
+        /* Interactive Elements styling */
+        .tab-active {
+            border-bottom: 3px solid var(--color-accent);
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Timeline connector */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--color-accent);
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none; 
+            width: 100%; 
+            background: transparent; 
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+            margin-top: -8px; 
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #ddd;
+            border-radius: 4px;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .bible-spine {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HERO SECTION -->
+    <header class="bg-[#3E2723] text-[#F9F5EB] py-12 px-4 shadow-xl border-b-4 border-[#C5A059]">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="mb-4 text-[#C5A059] text-4xl">
+                &#10014;
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 tracking-wider">BIBLIOLOGY</h1>
+            <p class="text-xl md:text-2xl font-light italic opacity-90 mb-8 prose-text">"All Scripture is breathed out by God..." &mdash; 2 Timothy 3:16</p>
+            <p class="max-w-2xl mx-auto text-sm md:text-base opacity-80 leading-relaxed">
+                Welcome to an interactive study of the Doctrine of Scripture. 
+                See how the 66 books were formed, the process from Revelation to Interpretation, 
+                and how to build a life-changing study habit.
+            </p>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between md:justify-center space-x-2 md:space-x-8 overflow-x-auto py-4 text-sm md:text-base whitespace-nowrap">
+                <button onclick="navTo('section-library')" class="nav-btn tab-active px-3 py-2 text-gray-600 hover:text-[#3E2723]" id="btn-library">The Divine Library</button>
+                <button onclick="navTo('section-chain')" class="nav-btn px-3 py-2 text-gray-600 hover:text-[#3E2723]" id="btn-chain">The Flow of Truth</button>
+                <button onclick="navTo('section-history')" class="nav-btn px-3 py-2 text-gray-600 hover:text-[#3E2723]" id="btn-history">History & Canon</button>
+                <button onclick="navTo('section-study')" class="nav-btn px-3 py-2 text-gray-600 hover:text-[#3E2723]" id="btn-study">Hermeneutics Lab</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-6xl mx-auto w-full p-4 md:p-8 space-y-16">
+
+        <!-- SECTION 1: THE DIVINE LIBRARY (Structure) -->
+        <section id="section-library" class="fade-in">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#3E2723] mb-3">What is the Bible?</h2>
+                <div class="w-24 h-1 bg-[#C5A059] mx-auto mb-6"></div>
+                <p class="prose-text text-gray-700 max-w-3xl mx-auto">
+                    The Bible is not a single book; it is a library of <strong>66 books</strong>, written by over 40 authors across three continents over 1,500 years. Yet, it tells one unified story.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-white p-6 rounded-lg shadow-lg border border-gray-100">
+                <!-- CHART -->
+                <div class="flex flex-col items-center justify-center">
+                    <h3 class="text-lg font-bold text-gray-500 mb-4 uppercase tracking-widest">Composition by Genre</h3>
+                    <div class="chart-container">
+                        <canvas id="bibleChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-500 mt-2">Inner Ring: Testaments | Outer Ring: Genres</p>
+                </div>
+
+                <!-- INFO PANEL -->
+                <div id="library-info" class="bg-[#F9F5EB] p-6 rounded border-l-4 border-[#3E2723] min-h-[300px] flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold text-[#3E2723] mb-2" id="genre-title">The Structure</h3>
+                    <p class="text-gray-700 mb-4" id="genre-desc">
+                        Hover over or click the chart segments to explore the different sections of the Bible. 
+                        Understand the distinction between the Old Testament (39 Books) and New Testament (27 Books).
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div class="bg-white p-3 rounded shadow-sm">
+                            <span class="block text-[#C5A059] font-bold text-xl">39</span>
+                            <span class="text-gray-600">Old Testament Books</span>
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm">
+                            <span class="block text-[#C5A059] font-bold text-xl">27</span>
+                            <span class="text-gray-600">New Testament Books</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Theology Note -->
+            <div class="mt-8 bg-[#3E2723] text-white p-6 rounded-lg shadow-lg">
+                <h4 class="font-bold text-[#C5A059] mb-2 text-lg">&#9875; Theological Insight: Christocentricity</h4>
+                <p class="prose-text italic mb-3">"The New is in the Old concealed; the Old is in the New revealed." &mdash; Augustine</p>
+                <p class="text-sm opacity-90 mb-4">
+                    The Bible is not a collection of moral fables. It is one story about God redeeming broken people through Jesus. Martin Luther called the Bible the <strong>"cradle wherein Christ is laid."</strong> You don't look at the cradle for the sake of the cradle; you look to find the baby.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm opacity-80 border-t border-[#C5A059] pt-4">
+                    <div>
+                        <strong class="text-[#C5A059]">Old Testament:</strong> The Promise. The Shadow. Preparation for the Messiah.
+                    </div>
+                    <div>
+                        <strong class="text-[#C5A059]">New Testament:</strong> The Fulfillment. The Substance. Manifestation of the Messiah.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE FLOW OF TRUTH (Process) -->
+        <section id="section-chain" class="hidden fade-in">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#3E2723] mb-3">The Bible Study Flow</h2>
+                <div class="w-24 h-1 bg-[#C5A059] mx-auto mb-6"></div>
+                <p class="prose-text text-gray-700 max-w-3xl mx-auto">
+                    You cannot reverse this flow. It starts with God speaking (Revelation), moves to man recording (Inspiration), and ends with us understanding (Interpretation).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Step 1 -->
+                <div onclick="selectProcess('revelation')" class="cursor-pointer group">
+                    <div class="bg-white p-6 rounded-t-lg border-t-4 border-blue-800 shadow-md group-hover:bg-blue-50 transition h-full">
+                        <div class="text-4xl mb-4 text-center">&#9889;</div>
+                        <h3 class="text-xl font-bold text-center text-blue-900 mb-2">1. Revelation</h3>
+                        <p class="text-center text-sm text-gray-600">God discloses truth</p>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div onclick="selectProcess('inspiration')" class="cursor-pointer group">
+                    <div class="bg-white p-6 rounded-t-lg border-t-4 border-[#C5A059] shadow-md group-hover:bg-yellow-50 transition h-full">
+                        <div class="text-4xl mb-4 text-center">&#9997;</div>
+                        <h3 class="text-xl font-bold text-center text-[#3E2723] mb-2">2. Inspiration</h3>
+                        <p class="text-center text-sm text-gray-600">Man records truth</p>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div onclick="selectProcess('illumination')" class="cursor-pointer group">
+                    <div class="bg-white p-6 rounded-t-lg border-t-4 border-green-700 shadow-md group-hover:bg-green-50 transition h-full">
+                        <div class="text-4xl mb-4 text-center">&#128216;</div>
+                        <h3 class="text-xl font-bold text-center text-green-800 mb-2">3. Interpretation</h3>
+                        <p class="text-center text-sm text-gray-600">We understand truth</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Detail Box -->
+            <div id="process-detail" class="bg-[#F9F5EB] border border-[#C5A059] p-8 rounded-b-lg shadow-inner min-h-[200px]">
+                <h3 class="text-2xl font-bold text-[#3E2723] mb-3">Select a stage above...</h3>
+                <p class="text-gray-700">Explore the theological mechanics behind the authority of Scripture.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: HISTORY & CANON -->
+        <section id="section-history" class="hidden fade-in">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#3E2723] mb-3">The Canon: Measuring the Standard</h2>
+                <div class="w-24 h-1 bg-[#C5A059] mx-auto mb-6"></div>
+                <p class="prose-text text-gray-700 max-w-3xl mx-auto">
+                    The church did not create the Canon; the church <em>recognized</em> it. The Council of Carthage (397 AD) formally listed the 27 books we have today, but they had been used by Christians for centuries.
+                </p>
+            </div>
+
+            <!-- Canon Comparison -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-12">
+                <h3 class="text-xl font-bold text-[#3E2723] mb-6 flex items-center">
+                    <span class="mr-2">&#9878;</span> Canon Comparison
+                </h3>
+                
+                <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                    <!-- Protestant -->
+                    <div class="flex-1 border border-gray-200 rounded p-4 bg-blue-50">
+                        <h4 class="font-bold text-blue-900 text-lg mb-2">Protestant (66 Books)</h4>
+                        <ul class="text-sm space-y-2 text-gray-700">
+                            <li>&#10003; 39 Old Testament (Same as Tanakh)</li>
+                            <li>&#10003; 27 New Testament</li>
+                            <li class="text-red-500 font-bold">&#10007; No Apocrypha</li>
+                        </ul>
+                    </div>
+
+                    <!-- Catholic -->
+                    <div class="flex-1 border border-gray-200 rounded p-4 bg-yellow-50">
+                        <h4 class="font-bold text-yellow-900 text-lg mb-2">Catholic (73 Books)</h4>
+                        <ul class="text-sm space-y-2 text-gray-700">
+                            <li>&#10003; 39 Old Testament</li>
+                            <li>&#10003; 27 New Testament</li>
+                            <li class="text-green-700 font-bold">&#10003; +7 Deuterocanonical</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-gray-100 rounded text-sm text-gray-700 border-l-4 border-gray-500">
+                    <h5 class="font-bold mb-1">Why do we reject the Apocrypha?</h5>
+                    <ul class="list-disc pl-5 space-y-1 mt-2">
+                        <li><strong>Jesus never quoted them:</strong> He cited the OT hundreds of times, but never these books.</li>
+                        <li><strong>Historical Errors:</strong> They contain geographical and timeline inaccuracies.</li>
+                        <li><strong>Doctrinal Issues:</strong> Some teach praying for the dead, which contradicts the rest of Scripture.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="relative">
+                <h3 class="text-xl font-bold text-[#3E2723] mb-8 text-center">Timeline of Recognition</h3>
+                <div class="timeline-line relative max-w-2xl mx-auto space-y-8 pb-12">
+                    
+                    <!-- Event 1 -->
+                    <div class="relative z-10">
+                        <div class="bg-white p-4 rounded shadow-md border-l-4 border-[#3E2723] ml-4 md:ml-0 md:w-5/12 md:mr-auto relative">
+                            <span class="absolute -right-14 top-4 bg-[#3E2723] text-[#C5A059] text-xs font-bold px-2 py-1 rounded hidden md:block">90 AD</span>
+                            <h4 class="font-bold">Council of Jamnia</h4>
+                            <p class="text-sm text-gray-600">Jewish rabbis confirm the 39 books of the Hebrew Scriptures.</p>
+                        </div>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="relative z-10 flex flex-col items-end">
+                        <div class="bg-white p-4 rounded shadow-md border-r-4 border-[#C5A059] ml-4 md:ml-0 md:w-5/12 relative">
+                            <span class="absolute -left-16 top-4 bg-[#C5A059] text-[#3E2723] text-xs font-bold px-2 py-1 rounded hidden md:block">393 AD</span>
+                            <h4 class="font-bold text-right">Council of Hippo</h4>
+                            <p class="text-sm text-gray-600 text-right">Early listing of the 27 books of the New Testament.</p>
+                        </div>
+                    </div>
+
+                    <!-- Event 3 -->
+                    <div class="relative z-10">
+                        <div class="bg-white p-4 rounded shadow-md border-l-4 border-[#3E2723] ml-4 md:ml-0 md:w-5/12 md:mr-auto relative">
+                             <span class="absolute -right-16 top-4 bg-[#3E2723] text-[#C5A059] text-xs font-bold px-2 py-1 rounded hidden md:block">397 AD</span>
+                            <h4 class="font-bold">Council of Carthage</h4>
+                            <p class="text-sm text-gray-600">Officially ratified the 27 NT books based on Apostolic Origin, Orthodoxy, and Universality.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: HERMENEUTICS LAB -->
+        <section id="section-study" class="hidden fade-in">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#3E2723] mb-3">Hermeneutics Lab</h2>
+                <div class="w-24 h-1 bg-[#C5A059] mx-auto mb-6"></div>
+                <p class="prose-text text-gray-700 max-w-3xl mx-auto">
+                    Hermeneutics is the art and science of biblical interpretation. Use the tools below to start your study journey correctly.
+                </p>
+            </div>
+
+            <!-- Translation Slider Tool -->
+            <div class="bg-white p-8 rounded-lg shadow-lg border border-gray-100 mb-12">
+                <h3 class="text-lg font-bold text-[#3E2723] mb-6 flex items-center">
+                    <span class="bg-[#3E2723] text-[#F9F5EB] rounded-full w-8 h-8 flex items-center justify-center mr-3 text-sm">1</span>
+                    Translation Philosophy Spectrum
+                </h3>
+                
+                <div class="mb-8 px-4">
+                    <input type="range" min="1" max="100" value="20" class="w-full" id="trans-slider">
+                    <div class="flex justify-between text-xs font-bold text-gray-400 mt-2 uppercase tracking-widest">
+                        <span>Word-for-Word</span>
+                        <span>Thought-for-Thought</span>
+                        <span>Paraphrase</span>
+                    </div>
+                </div>
+
+                <div id="trans-card" class="bg-[#F9F5EB] p-6 rounded border border-[#C5A059] transition-all duration-300">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 id="trans-type" class="text-xl font-bold text-[#3E2723]">Formal Equivalence (Word-for-Word)</h4>
+                            <p id="trans-desc" class="text-sm text-gray-600 mt-1">Sticks close to the original Hebrew/Greek structure. Best for deep study.</p>
+                        </div>
+                        <div id="trans-ex" class="bg-white px-3 py-1 rounded text-[#C5A059] font-bold border border-[#C5A059]">KJV, NASB, ESV</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-300">
+                        <p class="font-serif italic text-lg text-gray-800" id="trans-verse">"The LORD is my shepherd; I shall not want." (Psalm 23:1)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THREE COLUMN STUDY GRID -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Col 1: Where to Start -->
+                <div class="bg-[#3E2723] text-[#F9F5EB] p-6 rounded-lg shadow-md flex flex-col h-full">
+                    <h3 class="text-lg font-bold text-[#C5A059] mb-4 border-b border-[#C5A059] pb-2">Where to Begin Reading</h3>
+                    <p class="text-sm mb-4">Don't play "Bible Roulette" by opening to a random page. Start here:</p>
+                    
+                    <div class="space-y-4 flex-grow">
+                        <div class="bg-[#5D4037] p-3 rounded">
+                            <span class="font-bold text-[#C5A059] block text-sm">1. The Gospel of Mark</span>
+                            <span class="text-xs text-gray-200">Great for action. See who Jesus is and what He did. Fast-paced.</span>
+                        </div>
+                        <div class="bg-[#5D4037] p-3 rounded">
+                            <span class="font-bold text-[#C5A059] block text-sm">2. The Gospel of John</span>
+                            <span class="text-xs text-gray-200">Great for theology. Understand Jesus as God.</span>
+                        </div>
+                        <div class="bg-[#5D4037] p-3 rounded">
+                            <span class="font-bold text-[#C5A059] block text-sm">3. Acts & Epistles</span>
+                            <span class="text-xs text-gray-200">See the early church (Acts) and doctrine (Romans, Ephesians).</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 2: The 3 Pillars -->
+                <div class="bg-white p-6 rounded-lg shadow-md border border-gray-100 h-full">
+                    <h3 class="text-lg font-bold text-[#3E2723] mb-4 border-b border-gray-200 pb-2">The 3 Pillars of Study</h3>
+                    <div class="space-y-4">
+                        <div class="group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-indigo-900 text-sm">1. Observation</span>
+                            </div>
+                            <p class="text-xs text-gray-600">What does it say? Look for repetition, commands, and key people.</p>
+                        </div>
+                        <div class="group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-indigo-900 text-sm">2. Interpretation</span>
+                            </div>
+                            <p class="text-xs text-gray-600">What does it mean? Context is King. Scripture interprets scripture.</p>
+                        </div>
+                        <div class="group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-indigo-900 text-sm">3. Application</span>
+                            </div>
+                            <p class="text-xs text-gray-600">What do I do? Is there a sin to confess or a promise to claim?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 3: Warnings & Context -->
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md border border-gray-200 h-full">
+                    <h3 class="text-lg font-bold text-[#3E2723] mb-4 border-b border-gray-200 pb-2">Context & Warnings</h3>
+                    
+                    <div class="mb-4">
+                        <strong class="text-red-800 text-sm block mb-1">&#9888; "Context is King"</strong>
+                        <p class="text-xs text-gray-600">
+                            Example: Phil 4:13 ("I can do all things...") is not about sports. In context, Paul was talking about enduring hunger and prison.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong class="text-red-800 text-sm block mb-1">&#9888; "The Spirit Told Me"</strong>
+                        <p class="text-xs text-gray-600">
+                            The Holy Spirit gives <em>illumination</em> (help understanding text), not new <em>revelation</em>. He will never tell you something that contradicts the written Bible.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER / HABIT BUILDER -->
+    <footer class="bg-[#2D2D2D] text-gray-400 py-12 px-4 mt-12 border-t-8 border-[#C5A059]">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-2xl font-bold text-white mb-6 font-serif">#30StrongStart Challenge</h2>
+            <p class="mb-8">Build the habit. Transform your mind (Romans 12:2).</p>
+            
+            <div class="bg-[#3E2723] p-6 rounded-lg max-w-lg mx-auto shadow-xl">
+                <div class="flex justify-between items-center mb-4 border-b border-gray-600 pb-2">
+                    <span class="font-bold text-[#C5A059]">The 4 P's of Study</span>
+                    <span class="text-xs text-white bg-green-700 px-2 py-1 rounded">Start Today</span>
+                </div>
+                <ul class="text-left space-y-3 text-gray-200 text-sm">
+                    <li class="flex items-center">
+                        <input type="checkbox" class="mr-3 h-4 w-4 accent-[#C5A059]"> 
+                        <span><strong>Time:</strong> Set a specific appointment.</span>
+                    </li>
+                    <li class="flex items-center">
+                        <input type="checkbox" class="mr-3 h-4 w-4 accent-[#C5A059]"> 
+                        <span><strong>Place:</strong> Find a quiet spot to focus.</span>
+                    </li>
+                    <li class="flex items-center">
+                        <input type="checkbox" class="mr-3 h-4 w-4 accent-[#C5A059]"> 
+                        <span><strong>Plan:</strong> Don't guess. Read a book (like Mark) start to finish.</span>
+                    </li>
+                    <li class="flex items-center">
+                        <input type="checkbox" class="mr-3 h-4 w-4 accent-[#C5A059]"> 
+                        <span><strong>Pen:</strong> Write down what God speaks.</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <p class="mt-8 text-xs opacity-50">&copy; Bibliology Study Tool. Soli Deo Gloria.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // State Management
+        const state = {
+            currentSection: 'section-library',
+            translationValue: 20
+        };
+
+        // Navigation Logic
+        function navTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('main > section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            
+            // Show target
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update Tab Styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active', 'font-bold', 'text-[#3E2723]');
+                btn.classList.add('text-gray-600');
+            });
+            
+            // Highlight active tab
+            const btnId = 'btn-' + sectionId.split('-')[1];
+            const activeBtn = document.getElementById(btnId);
+            if(activeBtn) {
+                activeBtn.classList.add('tab-active', 'font-bold', 'text-[#3E2723]');
+                activeBtn.classList.remove('text-gray-600');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- CHART.JS VISUALIZATION ---
+        // Data for Bible Structure
+        const bibleData = {
+            labels: ['Law', 'History (OT)', 'Poetry', 'Major Prophets', 'Minor Prophets', 'Gospels', 'History (NT)', 'Pauline Epistles', 'General Epistles', 'Prophecy'],
+            datasets: [{
+                label: 'Number of Books',
+                data: [5, 12, 5, 5, 12, 4, 1, 13, 8, 1],
+                backgroundColor: [
+                    '#8D6E63', // Law (Brown)
+                    '#A1887F', // History OT
+                    '#D7CCC8', // Poetry
+                    '#5D4037', // Major P
+                    '#4E342E', // Minor P
+                    '#C5A059', // Gospels (Gold - Central)
+                    '#E6CE98', // History NT
+                    '#2E7D32', // Pauline (Green - Growth)
+                    '#43A047', // General
+                    '#1B5E20'  // Prophecy
+                ],
+                borderWidth: 1,
+                borderColor: '#fff'
+            }]
+        };
+
+        const config = {
+            type: 'doughnut',
+            data: bibleData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 10, font: { size: 10 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const examples = [
+                                    "Genesis, Exodus, Leviticus...",
+                                    "Joshua, Judges, Ruth...",
+                                    "Job, Psalms, Proverbs...",
+                                    "Isaiah, Jeremiah...",
+                                    "Hosea, Joel, Amos...",
+                                    "Matthew, Mark, Luke, John",
+                                    "Acts",
+                                    "Romans, 1&2 Corinthians...",
+                                    "James, 1&2 Peter...",
+                                    "Revelation"
+                                ];
+                                return 'Ex: ' + examples[context.dataIndex];
+                            }
+                        }
+                    }
+                },
+                onClick: (e, activeEls) => {
+                    if (activeEls.length > 0) {
+                        const index = activeEls[0].index;
+                        updateLibraryInfo(index);
+                    }
+                }
+            }
+        };
+
+        // Render Chart
+        const ctx = document.getElementById('bibleChart').getContext('2d');
+        const myChart = new Chart(ctx, config);
+
+        // Update Info Panel based on Chart Click
+        const libraryInfoContent = [
+            { title: "The Pentateuch (Law)", desc: "The first 5 books written by Moses. They establish the Covenant, the Law, and the origin of God's people." },
+            { title: "OT History", desc: "12 books tracing the history of Israel from entering the promised land to their exile and return." },
+            { title: "Wisdom & Poetry", desc: "5 books dealing with the heart of man. Psalms for worship, Proverbs for wisdom, Job for suffering." },
+            { title: "Major Prophets", desc: "5 books. 'Major' refers to the length of the book, not importance. Isaiah through Daniel." },
+            { title: "Minor Prophets", desc: "12 books. Shorter prophetic writings calling Israel back to God. Hosea through Malachi." },
+            { title: "The Gospels", desc: "The Biography of Jesus Christ. Matthew (King), Mark (Servant), Luke (Man), John (God)." },
+            { title: "NT History", desc: "The Book of Acts. Records the birth of the Church and the spread of the Gospel." },
+            { title: "Pauline Epistles", desc: "13 letters written by Paul to churches and individuals establishing Christian doctrine." },
+            { title: "General Epistles", desc: "8 letters written by other apostles (Peter, James, John, Jude) addressing general Christian living." },
+            { title: "Prophecy", desc: "Revelation. The apocalyptic vision of the end times and the ultimate victory of Christ." }
+        ];
+
+        function updateLibraryInfo(index) {
+            const info = libraryInfoContent[index];
+            document.getElementById('genre-title').textContent = info.title;
+            document.getElementById('genre-desc').textContent = info.desc;
+        }
+
+        // --- CHAIN OF TRUTH LOGIC ---
+        const processData = {
+            revelation: {
+                title: "1. Revelation (God Speaks)",
+                content: "Revelation is God disclosing truth that man could not find on his own. Without revelation, we are just guessing. <br><br><strong>Key Verse:</strong> <em>'The secret things belong to the LORD our God...' (Deut 29:29)</em>"
+            },
+            inspiration: {
+                title: "2. Inspiration (Man Records)",
+                content: "Inspiration (Theopneustos = God-breathed) is God ensuring the authors recorded His revelation accurately. <br><br><strong>The Stained Glass Analogy:</strong> God used the personality of the authors like light shining through different colored glass. The light (Truth) is the same, but the pane (Author) gives it a unique style. It was 'Organic Inspiration,' not mechanical dictation."
+            },
+            illumination: {
+                title: "3. Interpretation (We Understand)",
+                content: "Interpretation relies on Illumination. The Holy Spirit does not give new revelation (rewriting the Bible), but helps us understand what is already written. <br><br><strong>Key Verse:</strong> <em>'Open my eyes, that I may behold wondrous things out of your law.' (Psalm 119:18)</em>"
+            }
+        };
+
+        function selectProcess(key) {
+            const data = processData[key];
+            const detailBox = document.getElementById('process-detail');
+            
+            // Simple fade effect
+            detailBox.style.opacity = 0;
+            setTimeout(() => {
+                detailBox.innerHTML = `
+                    <h3 class="text-2xl font-bold text-[#3E2723] mb-3">${data.title}</h3>
+                    <p class="text-gray-700 prose-text">${data.content}</p>
+                `;
+                detailBox.style.opacity = 1;
+            }, 200);
+        }
+
+        // --- HERMENEUTICS SLIDER LOGIC ---
+        const slider = document.getElementById('trans-slider');
+        const tTitle = document.getElementById('trans-type');
+        const tDesc = document.getElementById('trans-desc');
+        const tEx = document.getElementById('trans-ex');
+        const tVerse = document.getElementById('trans-verse');
+
+        slider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            
+            if (val < 40) {
+                // Literal
+                tTitle.textContent = "Formal Equivalence (Word-for-Word)";
+                tTitle.style.color = "#3E2723";
+                tDesc.textContent = "Sticks close to the original Hebrew/Greek structure. Good for deep study, can be stiff.";
+                tEx.textContent = "ESV, NASB, NKJV";
+                tVerse.textContent = "\"The LORD is my shepherd; I shall not want.\"";
+            } else if (val >= 40 && val < 75) {
+                // Dynamic
+                tTitle.textContent = "Dynamic Equivalence (Thought-for-Thought)";
+                tTitle.style.color = "#C5A059";
+                tDesc.textContent = "Focuses on conveying the meaning in modern English. Good for reading flow.";
+                tEx.textContent = "NIV, NLT";
+                tVerse.textContent = "\"The LORD is my shepherd, I lack nothing.\"";
+            } else {
+                // Paraphrase
+                tTitle.textContent = "Paraphrase";
+                tTitle.style.color = "#2E7D32";
+                tDesc.textContent = "A retelling of the ideas. Good for a fresh perspective, but not for doctrine.";
+                tEx.textContent = "The Message";
+                tVerse.textContent = "\"God is my shepherd! I don't need a thing.\"";
+            }
+        });
+
+    </script>
+</body>
+</html>
